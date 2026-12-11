@@ -1,1 +1,56 @@
-{"asOf":"2026-12-11","ig":{"followers":976,"monthlyViews":130000,"latest":null,"top":null},"shortlinkx":{"status":"development","deployedOn":null,"url":null},"repos":[]}
+{
+ "asOf": "2026-12-11",
+ "ig": {
+  "followers": 976,
+  "monthlyViews": 130000,
+  "latest": null,
+  "top": null
+ },
+ "shortlinkx": {
+  "status": "development",
+  "deployedOn": null,
+  "url": null
+ },
+ "repos": [
+  {
+   "name": "sainadhkoya.github.io",
+   "description": null,
+   "language": "HTML",
+   "stars": 0,
+   "pushed": "2026-12-11",
+   "url": "https://github.com/sainadhkoya/sainadhkoya.github.io"
+  },
+  {
+   "name": "cost-aware-multimodal-rag",
+   "description": "Cost-aware multimodal RAG & agentic claim-verification system with Docling, PyMuPDF, Qdrant, Gemini routing, and Next.js visual citation overlays.",
+   "language": "Python",
+   "stars": 1,
+   "pushed": "2026-12-10",
+   "url": "https://github.com/sainadhkoya/cost-aware-multimodal-rag"
+  },
+  {
+   "name": "GeoQuakeAI",
+   "description": null,
+   "language": "Python",
+   "stars": 1,
+   "pushed": "2026-06-03",
+   "url": "https://github.com/sainadhkoya/GeoQuakeAI"
+  },
+  {
+   "name": "Bank-Customer-Churn-Analysis",
+   "description": "Analyzes European banking customer data to identify churn patterns across demographics, geography, and financial behavior. Includes segmentation, churn rate analysis, visualizations, and a Streamlit dashboard to help banks detect high-risk customers and improve retention strategies.",
+   "language": "Jupyter Notebook",
+   "stars": 0,
+   "pushed": "2026-02-16",
+   "url": "https://github.com/sainadhkoya/Bank-Customer-Churn-Analysis"
+  },
+  {
+   "name": "AI-Resume-ATS",
+   "description": "AI powered resume screening system using NLP",
+   "language": "Python",
+   "stars": 0,
+   "pushed": "2026-02-15",
+   "url": "https://github.com/sainadhkoya/AI-Resume-ATS"
+  }
+ ]
+}
