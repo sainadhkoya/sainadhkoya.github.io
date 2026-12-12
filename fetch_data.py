@@ -13,6 +13,14 @@ repos = [r for r in get(f"https://api.github.com/users/{GH}/repos?per_page=100&s
 out = {"asOf": dt.date.today().isoformat(), "ig": old.get("ig", {}), "shortlinkx": old.get("shortlinkx", {"status": "development"}),
        "repos": [{"name": r["name"], "description": r["description"], "language": r["language"], "stars": r["stargazers_count"],
                   "pushed": r["pushed_at"][:10], "url": r["html_url"]} for r in repos[:7]]}
+for r, o in zip(repos[:7], out["repos"]):
+    o["created"] = r["created_at"][:10]
+    try: o["languages"] = get(r["languages_url"], H)
+    except Exception: pass
+    try:
+        cs = get(f"https://api.github.com/repos/{GH}/{r['name']}/commits?per_page=30", H)
+        o["commits"] = [{"message": c["commit"]["message"].split("\n")[0][:80], "date": c["commit"]["author"]["date"][:10]} for c in cs]
+    except Exception: pass
 slx = next((r for r in repos if r["name"].lower() == "shortlinkx"), None)
 if slx and out["shortlinkx"].get("status") != "deployed":
     rel = None

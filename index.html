@@ -121,6 +121,13 @@ footer{text-align:center;padding:30px;color:var(--mu);font-size:13px;border-top:
 @keyframes sy{0%,28%,100%{opacity:0;transform:translateY(8px)}4%,24%{opacity:1;transform:none}}
 .cnt{left:0;right:0;bottom:0;text-align:center;color:var(--mu);font-size:15px}.cnt b{font:700 24px "Space Grotesk";color:var(--tx)}
 @media(max-width:600px){.scene{--r:118px;height:380px}@keyframes rip{0%{width:130px;height:130px;margin:-65px;opacity:.7}100%{width:320px;height:320px;margin:-160px;opacity:0}}.me{width:120px;height:120px;margin:-60px}}
+.lang{display:flex;gap:2px;height:9px;margin:14px 0 6px;border-radius:9px;overflow:hidden}.lang i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.tlr{position:relative;display:flex;justify-content:space-between;align-items:center;margin:18px 4px 8px;height:16px}
+.tlr::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--ln)}
+.tlr i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ln);transition:.35s}
+.tlr i.on{background:var(--g1)}.tlr i.cur{background:var(--tx);transform:scale(1.9);box-shadow:0 0 14px var(--g1)}
+.cap{min-height:46px;font-size:12.5px;color:var(--mu);margin-bottom:8px}.cap b{display:block;color:var(--tx);font:600 13.5px Inter;margin-bottom:2px}
+.pbar{height:3px;background:var(--ln);border-radius:3px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g1),var(--g2));transition:width .6s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -223,6 +230,7 @@ footer{text-align:center;padding:30px;color:var(--mu);font-size:13px;border-top:
     <div class="card proj rv"><span class="pill" id="slxBadge">In development</span><h3>ShortLinkX</h3>
       <div class="flow"><b>Client</b><b>Load balancer</b><b>Shortener API</b><b>Cache</b><b>Database</b></div>
       <ul><li id="slxDate">Deployment date appears here automatically.</li><li>Distributed URL shortener</li></ul>
+      <div id="slxReplay"></div>
       <a class="btn" id="slxLink" hidden target="_blank" rel="noopener">Open live site</a></div>
   </div>
   <h3 style="margin:44px 0 16px">Latest on <span class="grad">GitHub</span></h3>
@@ -284,19 +292,32 @@ box.appendChild(E('div','mu',(v.views!=null?Number(v.views).toLocaleString('en-I
 if(ok(v.url)){var a=E('a','btn','Watch on Instagram');a.href=v.url;a.target='_blank';a.rel='noopener';box.appendChild(a)}}
 function setStat(el,n,k){if(k&&n>=1000){el.dataset.n=Math.round(n/1000);el.dataset.s='K+'}else{el.dataset.n=n;el.dataset.s=''}
 if(el.closest('.in'))el.textContent=el.dataset.n+el.dataset.s}
+function replay(c,x){if(c._t)clearInterval(c._t);var L=x.languages||{},tot=0,k,ks;for(k in L)tot+=L[k];
+if(tot){ks=Object.keys(L).sort(function(a,b){return L[b]-L[a]}).slice(0,5);var lb=E('div','lang'),cols=['#1f5bff','#4d86ff','#9db8ff','#d5ddf2','#6b7280'];
+ks.forEach(function(k,i){var s=E('i');s.style.background=cols[i];s.dataset.w=(L[k]/tot*100)+'%';lb.appendChild(s)});c.appendChild(lb);
+c.appendChild(E('div','mu',ks.map(function(k){return k+' '+Math.round(L[k]/tot*100)+'%'}).join(' · ')));
+setTimeout(function(){lb.querySelectorAll('i').forEach(function(s){s.style.width=s.dataset.w})},60)}
+var cm=(x.commits||[]).slice().reverse();if(!cm.length)return;
+var tl=E('div','tlr'),dots=cm.map(function(){var d=E('i');tl.appendChild(d);return d}),cap=E('div','cap'),pb=E('div','pbar'),pi=E('i'),i=-1;
+pb.appendChild(pi);c.appendChild(tl);c.appendChild(cap);c.appendChild(pb);
+function show(n){dots.forEach(function(d,j){d.className=j<n?'on':j===n?'cur':''});cap.textContent='';cap.appendChild(E('b','',cm[n].message||'Commit'));
+cap.appendChild(E('span','',fd(cm[n].date)+' · commit '+(n+1)+' of '+cm.length));pi.style.width=((n+1)/cm.length*100)+'%'}
+if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){show(cm.length-1);return}
+function step(){if(!c.isConnected){clearInterval(c._t);return}i++;if(i>=cm.length+1){i=-1;dots.forEach(function(d){d.className=''});pi.style.width='0';cap.textContent='';return}if(i<cm.length)show(i)}
+step();c._t=setInterval(step,1400)}
 function render(){var g=D.ig||{},f=+g.followers||0,v=+g.monthlyViews||0;
 setStat($('stF'),f);setStat($('stV'),v,1);$('lF').textContent=f.toLocaleString('en-IN');$('lV').textContent=v>=1000?Math.round(v/1000)+'K+':v;
 $('asof').textContent=fd(D.asOf);vid($('lv'),g.latest,'Latest video');vid($('tv'),g.top,'Most viewed video');
 if(f&&v){$('reachTxt').textContent='Monthly views are about '+Math.round(v/f)+'× my follower count';$('rbF').style.setProperty('--w',Math.max(.8,f/v*100)+'%');$('rbFn').textContent=f.toLocaleString('en-IN');$('rbVn').textContent=v.toLocaleString('en-IN')+'+'}
 var s=D.shortlinkx||{};if(s.status==='deployed'){$('slxBadge').textContent='Deployed';$('slxBadge').classList.add('ok');$('slxDate').textContent='Deployed on '+fd(s.deployedOn);if(ok(s.url)){$('slxLink').href=s.url;$('slxLink').hidden=false}}
-var r=$('repos');r.textContent='';var L=(D.repos||[]).filter(function(x){return x.name.toLowerCase()!=='shortlinkx'});
+var r=$('repos');r.textContent='';var L=(D.repos||[]).filter(function(x){return x.name.toLowerCase()!=='shortlinkx'}),sx=(D.repos||[]).filter(function(x){return x.name.toLowerCase()==='shortlinkx'})[0],sr=$('slxReplay');sr.textContent='';if(sx)replay(sr,sx);
 if(!L.length)r.appendChild(E('p','mu','New repositories appear here automatically, with a visual card, once the GitHub feed is connected.'));
 L.slice(0,6).forEach(function(x){var c=E('div','card proj'),h=0;for(var i=0;i<x.name.length;i++)h=(h*31+x.name.charCodeAt(i))%50;
 var b=E('div','banner',x.name.slice(0,2).toUpperCase());b.style.background='linear-gradient(135deg,hsl('+(205+h)+',90%,45%),#000)';c.appendChild(b);
 c.appendChild(E('h3','',x.name));c.appendChild(E('div','mu',x.description||'No description yet'));
 c.appendChild(E('span','tag',(x.language||'Code')+' · '+fd(x.pushed)+(x.stars?' · ★'+x.stars:'')));
-if(ok(x.url)){var a=E('a','btn','View on GitHub');a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:inline-block;margin-top:12px';c.appendChild(a)}r.appendChild(c)})}
-function load(){fetch('data.json?'+Date.now(),{cache:'no-store'}).then(function(x){return x.ok?x.json():Promise.reject()}).then(function(j){D=j;render()}).catch(function(){})}
+replay(c,x);if(ok(x.url)){var a=E('a','btn','View on GitHub');a.href=x.url;a.target='_blank';a.rel='noopener';a.style.cssText='display:inline-block;margin-top:12px';c.appendChild(a)}r.appendChild(c)})}
+function load(){fetch('data.json?'+Date.now(),{cache:'no-store'}).then(function(x){return x.ok?x.json():Promise.reject()}).then(function(j){if(JSON.stringify(j)===JSON.stringify(D))return;D=j;render()}).catch(function(){})}
 document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
 $('meImg').src=document.querySelector('.about img').src;
 render();load();setInterval(load,600000);
